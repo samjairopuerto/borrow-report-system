@@ -38,13 +38,15 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
+            'busy_timeout' => 5000,
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // PHP 8.4+ only; App\Services\LocksRows also takes the write lock for older PHP.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [
+            'isolation_level' => 'READ COMMITTED',
             'driver' => 'mysql',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
@@ -65,6 +67,7 @@ return [
         ],
 
         'mariadb' => [
+            'isolation_level' => 'READ COMMITTED',
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),

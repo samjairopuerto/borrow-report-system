@@ -1,58 +1,165 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# IT Equipment Borrowing System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web application for lending and tracking IT equipment (laptops, test devices, cameras, peripherals, cables and consumables). Borrowers request items, custodians approve and hand them over, and every return is inspected and recorded in an audit log.
 
-## About Laravel
+Built with **Laravel 13**, **PHP 8.3+**, **SQLite**, **Blade** and **Tailwind CSS 4**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Catalog with search by name, asset tag, serial number or category, and filters for location and availability by date
+- Borrow requests with pickup and return dates, a purpose, and optional approval
+- Check-out with ID verification and a condition checklist
+- Return and inspection that flags damage, missing accessories and late returns
+- Protection against double-booking, using database transactions and row locking
+- Dashboard showing active loans, items due today, overdue items and pending approvals
+- Roles: **Borrower**, **Custodian** and **Admin**
+- Settings for maximum loan days, maximum active items, grace period and auto-approval
+- Append-only audit log and CSV reports
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+Install these first:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- [Git](https://git-scm.com/downloads)
+- [PHP 8.3 or newer](https://www.php.net/downloads) with the `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl` and `fileinfo` extensions enabled
+- [Composer](https://getcomposer.org/download/)
+- [Node.js](https://nodejs.org/) 20 or newer, with npm
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Run it from GitHub
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 1. Clone the repository
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+git clone https://github.com/samjairopuerto/borrow-report-system.git
+cd borrow-report-system
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+If the project is on a branch other than `main`, switch to it, for example `git checkout borrowing-system`.
 
-## Contributing
+### 2. Install dependencies
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```sh
+composer install
+npm install
+```
 
-## Code of Conduct
+### 3. Create the environment file and key
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Windows (PowerShell):
 
-## Security Vulnerabilities
+```powershell
+copy .env.example .env
+php artisan key:generate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+macOS / Linux:
+
+```sh
+cp .env.example .env
+php artisan key:generate
+```
+
+### 4. Create the database
+
+Create an empty database file:
+
+Windows (PowerShell):
+
+```powershell
+New-Item database\database.sqlite -ItemType File
+```
+
+macOS / Linux:
+
+```sh
+touch database/database.sqlite
+```
+
+Then create the tables and load the sample data:
+
+```sh
+php artisan migrate:fresh --seed
+```
+
+> `migrate:fresh` erases everything in the local database. Use it only for first-time setup or to reset the demo data.
+
+### 5. Build the styles
+
+```sh
+npm run build
+```
+
+### 6. Start the system
+
+```sh
+php artisan serve
+```
+
+Open **http://127.0.0.1:8000** in your browser. Press `Ctrl+C` in the terminal to stop the server.
+
+Next time, you only need `php artisan serve`.
+
+## Demo accounts
+
+The password for every account is `password`.
+
+| Email | Role | What to try |
+|---|---|---|
+| `admin@example.com` | Admin | Users, settings and the audit log |
+| `custodian@example.com` | Custodian | Approvals, check-outs and returns |
+| `maria@example.com` | Borrower | Browse the catalog and request items |
+| `juan@example.com` | Borrower | Has an overdue loan, so new requests are blocked |
+| `liza@example.com` | Borrower | Has a test phone on loan |
+| `paolo@example.com` | Trusted borrower | Requests are approved automatically |
+
+## Try the full borrowing process
+
+1. Sign in as `maria@example.com`, open **Catalog**, and add an item such as *Dev laptop B*.
+2. Open **Selection**, enter a purpose and submit the request.
+3. Sign out and sign in as `custodian@example.com`.
+4. Open the request from the dashboard and click **Approve**.
+5. Click **Check out**, tick the checklist, write the condition, confirm the ID check and confirm the handover.
+6. Click **Record return**, tick what came back, write the condition and save.
+
+Open the audit log as `admin@example.com` to see every step recorded.
+
+## Run the tests
+
+```sh
+php artisan test
+```
+
+## Scheduled task
+
+`php artisan loans:refresh` flags overdue loans and cancels reservations that were never collected. It is scheduled hourly. For local testing run `php artisan schedule:work`. The screens work out "overdue" from dates, so they stay correct even if the task is not running.
+
+## Project structure
+
+| Folder | Contents |
+|---|---|
+| `app/Services` | Business rules: requests, check-out, returns, locking, audit |
+| `app/Http` | Controllers, form validation and role middleware |
+| `app/Models` | Eloquent models |
+| `resources/views` | Blade screens |
+| `database/migrations` | Database schema |
+| `database/seeders` | Demo data |
+| `tests` | Automated tests |
+| `docs` | Extra documentation |
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `could not find driver` | In `php.ini`, remove the `;` before `extension=pdo_sqlite` and `extension=sqlite3`, then restart the terminal. |
+| `No application encryption key has been generated` | Run `php artisan key:generate`. |
+| `Vite manifest not found` or unstyled pages | Run `npm install` and then `npm run build`. |
+| Still see the Laravel welcome page | Make sure you are in the project folder and run `php artisan optimize:clear`. |
+| Cannot sign in | Reset the demo data with `php artisan migrate:fresh --seed`. |
+
+## Security notes
+
+The demo accounts use a known password and are for local testing only. For real use, set `APP_ENV=production` and `APP_DEBUG=false`, create your own administrator with `php artisan app:create-admin` instead of seeding, and serve the site over HTTPS.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Released under the [MIT license](https://opensource.org/licenses/MIT).
